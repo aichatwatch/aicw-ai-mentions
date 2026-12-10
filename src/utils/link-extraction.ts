@@ -43,18 +43,18 @@ const DUMMY_CHAR_TO_REPLACE_SUBSTRING = '*';
 /**
  * Replace a matched substring with placeholder characters
  * This prevents double-matching of the same URL by subsequent regex patterns
+ *
+ * Cover only the full match (match[0]), from its first character to its last.
+ * The text length does not change, so the regex lastIndex stays correct.
+ * If the cover goes past the match, it hides the start of the next link and
+ * a later pass reads the rest of it as a cut domain (ycombinator.com -> binator.com).
  */
 function fillSubstringWithPlaceholder(content: string, match: RegExpExecArray): string {
-  const urlStart = match.index + 1;
-  let fillLength = 0;
-  for (let i = 0; i < match.length; i++) {
-    fillLength += match[i].length;
-  }
-  const urlEnd = urlStart + fillLength;
-  // Generate new string with placeholder
-  return content.slice(0, urlStart)
-    + DUMMY_CHAR_TO_REPLACE_SUBSTRING.repeat(fillLength)
-    + content.slice(urlEnd);
+  const start = match.index;
+  const end = start + match[0].length;
+  return content.slice(0, start)
+    + DUMMY_CHAR_TO_REPLACE_SUBSTRING.repeat(end - start)
+    + content.slice(end);
 }
 
 // ============================================================================
